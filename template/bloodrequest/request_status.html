@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Request Details -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-primary">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">📋 Blood Request Status - #{{ blood_request.id }}</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><strong>Requester Information:</strong></h6>
+                            <p><strong>Name:</strong> {{ blood_request.requester_name }}</p>
+                            <p><strong>Email:</strong> {{ blood_request.requester_email }}</p>
+                            <p><strong>Phone:</strong> {{ blood_request.requester_phone }}</p>
+                            {% if blood_request.hospital_name %}
+                            <p><strong>Hospital:</strong> {{ blood_request.hospital_name }}</p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <h6><strong>Request Details:</strong></h6>
+                            <p><strong>Blood Group:</strong> 
+                                <span class="badge badge-danger">{{ blood_request.get_blood_group_display }}</span>
+                            </p>
+                            <p><strong>Quantity:</strong> {{ blood_request.quantity }} units</p>
+                            <p><strong>Urgency:</strong> 
+                                <span class="badge badge-{% if blood_request.urgency == 'critical' %}danger{% elif blood_request.urgency == 'high' %}warning{% else %}info{% endif %}">
+                                    {{ blood_request.get_urgency_display }}
+                                </span>
+                            </p>
+                            <p><strong>Required Date:</strong> {{ blood_request.required_date }}</p>
+                            <p><strong>Request Date:</strong> {{ blood_request.date_requested|date:"M d, Y H:i" }}</p>
+                            <p><strong>Status:</strong> 
+                                <span class="badge badge-{% if blood_request.status == 'completed' %}success{% elif blood_request.status == 'pending' %}warning{% else %}info{% endif %}">
+                                    {{ blood_request.get_status_display }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                    {% if blood_request.notes %}
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <h6><strong>Additional Notes:</strong></h6>
+                            <p class="text-muted">{{ blood_request.notes }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Donor Contact History -->
+    {% if donor_requests %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">📞 Donor Contact History</h5>
+                    <small>Track of all donors contacted for this request</small>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Donor Name</th>
+                                    <th>Blood Group</th>
+                                    <th>Contact Method</th>
+                                    <th>Contact Date</th>
+                                    <th>Status</th>
+                                    <th>Response Date</th>
+                                    <th>Notes</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for donor_request in donor_requests %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ donor_request.donor.name }}</strong><br>
+                                        <small class="text-muted">{{ donor_request.donor.email }}</small>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-primary">{{ donor_request.donor.get_blood_group_display }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-info">{{ donor_request.donor.get_preferred_contact_method_display }}</span>
+                                    </td>
+                                    <td>
+                                        {% if donor_request.contact_date %}
+                                            {{ donor_request.contact_date|date:"M d, Y H:i" }}
+                                        {% else %}
+                                            <span class="text-muted">Not contacted</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge badge-{% if donor_request.status == 'accepted' %}success{% elif donor_request.status == 'declined' %}danger{% elif donor_request.status == 'contacted' %}warning{% else %}secondary{% endif %}">
+                                            {{ donor_request.get_status_display }}
+                                        </span>
+                                    </td>
+                                    <td>
+                                        {% if donor_request.response_date %}
+                                            {{ donor_request.response_date|date:"M d, Y H:i" }}
+                                        {% else %}
+                                            <span class="text-muted">No response</span>
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        {% if donor_request.notes %}
+                                            {{ donor_request.notes|truncatechars:50 }}
+                                        {% else %}
+                                            <span class="text-muted">No notes</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <h5>📝 No Donor Contacts Yet</h5>
+                <p>No donors have been contacted for this request yet.</p>
+                <a href="/blood-request/request/{{ blood_request.id }}/" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Find & Contact Donors
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="/blood-request/request/{{ blood_request.id }}/" class="btn btn-success">
+                <i class="fas fa-search"></i> Find More Donors
+            </a>
+            <a href="/blood-request/" class="btn btn-secondary">
+                <i class="fas fa-list"></i> All Requests
+            </a>
+            <a href="/blood-request/new/" class="btn btn-primary">
+                <i class="fas fa-plus"></i> New Request
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.table {
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.badge {
+    font-size: 0.8em;
+}
+
+.btn {
+    border-radius: 20px;
+    margin: 0 5px;
+}
+
+.alert {
+    border-radius: 10px;
+}
+</style>
+{% endblock %}

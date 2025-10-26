@@ -1,0 +1,192 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Request Summary -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0">🩸 Blood Request Summary</h4>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3">
+                            <strong>Request ID:</strong> #{{ blood_request.id }}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Requester:</strong> {{ blood_request.requester_name }}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Blood Group:</strong> 
+                            <span class="badge badge-danger">{{ blood_request.get_blood_group_display }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Quantity:</strong> {{ blood_request.quantity }} units
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-md-3">
+                            <strong>Urgency:</strong> 
+                            <span class="badge badge-{% if blood_request.urgency == 'critical' %}danger{% elif blood_request.urgency == 'high' %}warning{% else %}info{% endif %}">
+                                {{ blood_request.get_urgency_display }}
+                            </span>
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Required Date:</strong> {{ blood_request.required_date }}
+                        </div>
+                        <div class="col-md-3">
+                            <strong>Status:</strong> 
+                            <span class="badge badge-secondary">{{ blood_request.get_status_display }}</span>
+                        </div>
+                        <div class="col-md-3">
+                            <a href="/blood-request/request/{{ blood_request.id }}/status/" class="btn btn-sm btn-outline-primary">
+                                View Full Status
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Available Donors -->
+    {% if available_donors %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">✅ Available Donors ({{ available_donors.count }})</h5>
+                    <small>Donors who match your blood group and are available for donation</small>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for donor in available_donors %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card border-success h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title text-success">
+                                        <i class="fas fa-user"></i> {{ donor.name }}
+                                    </h6>
+                                    <div class="mb-2">
+                                        <span class="badge badge-primary">{{ donor.get_blood_group_display }}</span>
+                                        <span class="badge badge-info">{{ donor.get_gender_display }}</span>
+                                    </div>
+                                    <p class="card-text small">
+                                        <strong>Contact:</strong> {{ donor.phone_number }}<br>
+                                        <strong>Email:</strong> {{ donor.email }}<br>
+                                        <strong>Location:</strong> {{ donor.home_address|truncatechars:30 }}<br>
+                                        <strong>Last Donation:</strong> {{ donor.last_donate_date|default:"Never" }}
+                                    </p>
+                                    <div class="text-center">
+                                        <a href="/blood-request/request/{{ blood_request.id }}/contact/{{ donor.id }}/" 
+                                           class="btn btn-success btn-sm" 
+                                           onclick="return confirm('Send blood request notification to {{ donor.name }}?')">
+                                            <i class="fas fa-paper-plane"></i> Send Request
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="alert alert-warning text-center">
+                <h5>⚠️ No Available Donors Found</h5>
+                <p>Unfortunately, we couldn't find any available donors matching your blood group requirements at this time.</p>
+                <p>Please try again later or contact our support team for assistance.</p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Contacted Donors -->
+    {% if contacted_donors %}
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0">📞 Contacted Donors ({{ contacted_donors.count }})</h5>
+                    <small>Donors who have already been contacted for this request</small>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for donor in contacted_donors %}
+                        <div class="col-md-6 col-lg-4 mb-3">
+                            <div class="card border-warning h-100">
+                                <div class="card-body">
+                                    <h6 class="card-title text-warning">
+                                        <i class="fas fa-user"></i> {{ donor.name }}
+                                    </h6>
+                                    <div class="mb-2">
+                                        <span class="badge badge-primary">{{ donor.get_blood_group_display }}</span>
+                                        <span class="badge badge-info">{{ donor.get_gender_display }}</span>
+                                    </div>
+                                    <p class="card-text small">
+                                        <strong>Contact:</strong> {{ donor.phone_number }}<br>
+                                        <strong>Email:</strong> {{ donor.email }}<br>
+                                        <strong>Status:</strong> <span class="badge badge-warning">Contacted</span>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Action Buttons -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="/blood-request/new/" class="btn btn-primary">
+                <i class="fas fa-plus"></i> New Blood Request
+            </a>
+            <a href="/blood-request/" class="btn btn-secondary">
+                <i class="fas fa-list"></i> View All Requests
+            </a>
+            <a href="/" class="btn btn-outline-primary">
+                <i class="fas fa-home"></i> Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.badge {
+    font-size: 0.8em;
+}
+
+.btn {
+    border-radius: 20px;
+    transition: all 0.3s ease;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+}
+
+.alert {
+    border-radius: 10px;
+}
+</style>
+{% endblock %}

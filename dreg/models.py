@@ -73,11 +73,33 @@ class DonorList(models.Model):
         max_length=4, blank=True, null=True,
         choices=hbsAg_hcv_hIV_choices,
         )
-
-
+    
+    # Add availability status for blood donation
+    is_available = models.BooleanField(default=True, help_text="Is this donor currently available for donation?")
+    last_contact_date = models.DateTimeField(blank=True, null=True, help_text="Last time this donor was contacted")
+    preferred_contact_method = models.CharField(
+        max_length=10,
+        choices=[
+            ('email', 'Email'),
+            ('phone', 'Phone'),
+            ('both', 'Both'),
+        ],
+        default='both'
+    )
 
     def __str__(self):
         return self.name
+    
+    @property
+    def is_eligible(self):
+        """Check if donor is eligible based on health conditions"""
+        return (
+            self.any_diseases == 'no' and
+            self.allergies == 'no' and
+            self.cardiac == 'no' and
+            self.bleeding_disorders == 'no' and
+            self.hbsAg_hcv_hIV == 'no'
+        )
 
 
 

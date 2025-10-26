@@ -1,0 +1,188 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <h2 class="text-danger">🩸 Blood Requests</h2>
+                <a href="/blood-request/new/" class="btn btn-danger">
+                    <i class="fas fa-plus"></i> New Blood Request
+                </a>
+            </div>
+        </div>
+    </div>
+
+    {% if requests %}
+    <div class="row">
+        {% for request in requests %}
+        <div class="col-md-6 col-lg-4 mb-4">
+            <div class="card h-100 border-{% if request.urgency == 'critical' %}danger{% elif request.urgency == 'high' %}warning{% else %}info{% endif %}">
+                <div class="card-header bg-{% if request.urgency == 'critical' %}danger{% elif request.urgency == 'high' %}warning{% else %}info{% endif %} text-white">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h6 class="mb-0">Request #{{ request.id }}</h6>
+                        <span class="badge badge-light">{{ request.get_urgency_display }}</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h6 class="card-title">{{ request.requester_name }}</h6>
+                    <div class="mb-2">
+                        <span class="badge badge-danger">{{ request.get_blood_group_display }}</span>
+                        <span class="badge badge-secondary">{{ request.quantity }} units</span>
+                    </div>
+                    <p class="card-text small">
+                        <strong>Hospital:</strong> {{ request.hospital_name|default:"Not specified" }}<br>
+                        <strong>Required Date:</strong> {{ request.required_date }}<br>
+                        <strong>Request Date:</strong> {{ request.date_requested|date:"M d, Y" }}<br>
+                        <strong>Status:</strong> 
+                        <span class="badge badge-{% if request.status == 'completed' %}success{% elif request.status == 'pending' %}warning{% else %}info{% endif %}">
+                            {{ request.get_status_display }}
+                        </span>
+                    </p>
+                    {% if request.notes %}
+                    <p class="card-text small text-muted">
+                        <em>"{{ request.notes|truncatechars:80 }}"</em>
+                    </p>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="btn-group w-100" role="group">
+                        <a href="/blood-request/request/{{ request.id }}/" 
+                           class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-search"></i> Find Donors
+                        </a>
+                        <a href="/blood-request/request/{{ request.id }}/status/" 
+                           class="btn btn-sm btn-outline-secondary">
+                            <i class="fas fa-info"></i> Status
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">📊 Request Statistics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <h4 class="text-primary">{{ requests|length }}</h4>
+                                <small class="text-muted">Total Requests</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <h4 class="text-warning">
+                                    {% for request in requests %}
+                                        {% if request.status == 'pending' %}{{ forloop.counter0|add:1 }}{% endif %}
+                                    {% endfor %}
+                                </h4>
+                                <small class="text-muted">Pending</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <h4 class="text-success">
+                                    {% for request in requests %}
+                                        {% if request.status == 'completed' %}{{ forloop.counter0|add:1 }}{% endif %}
+                                    {% endfor %}
+                                </h4>
+                                <small class="text-muted">Completed</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="border rounded p-3">
+                                <h4 class="text-danger">
+                                    {% for request in requests %}
+                                        {% if request.urgency == 'critical' %}{{ forloop.counter0|add:1 }}{% endif %}
+                                    {% endfor %}
+                                </h4>
+                                <small class="text-muted">Critical</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% else %}
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <h4>📝 No Blood Requests Found</h4>
+                <p>There are no blood requests in the system yet.</p>
+                <a href="/blood-request/new/" class="btn btn-primary btn-lg">
+                    <i class="fas fa-plus"></i> Create First Blood Request
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Quick Actions -->
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <a href="/donorreg/" class="btn btn-outline-success">
+                <i class="fas fa-user-plus"></i> Register as Donor
+            </a>
+            <a href="/search/" class="btn btn-outline-info">
+                <i class="fas fa-search"></i> Search Donors
+            </a>
+            <a href="/" class="btn btn-outline-primary">
+                <i class="fas fa-home"></i> Back to Home
+            </a>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: transform 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+}
+
+.badge {
+    font-size: 0.8em;
+}
+
+.btn {
+    border-radius: 20px;
+}
+
+.btn-group .btn {
+    border-radius: 0;
+}
+
+.btn-group .btn:first-child {
+    border-top-left-radius: 20px;
+    border-bottom-left-radius: 20px;
+}
+
+.btn-group .btn:last-child {
+    border-top-right-radius: 20px;
+    border-bottom-right-radius: 20px;
+}
+
+.alert {
+    border-radius: 10px;
+}
+
+.border.rounded {
+    border-radius: 10px !important;
+}
+</style>
+{% endblock %}
